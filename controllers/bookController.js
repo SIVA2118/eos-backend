@@ -1,0 +1,39 @@
+const Book = require('../models/Book');
+
+
+exports.createBook = async (req, res) => {
+try {
+const data = req.body;
+data.copiesAvailable = data.copiesTotal || 1;
+const book = new Book(data);
+await book.save();
+res.json(book);
+} catch (err) {
+res.status(500).json({ error: err.message });
+}
+};
+
+
+exports.getBooks = async (req, res) => {
+const books = await Book.find().sort({ entryDate: -1 });
+res.json(books);
+};
+
+
+exports.getBook = async (req, res) => {
+const book = await Book.findById(req.params.id);
+if (!book) return res.status(404).json({ message: 'Book not found' });
+res.json(book);
+};
+
+
+exports.updateBook = async (req, res) => {
+const book = await Book.findByIdAndUpdate(req.params.id, req.body, { new: true });
+res.json(book);
+};
+
+
+exports.deleteBook = async (req, res) => {
+await Book.findByIdAndDelete(req.params.id);
+res.json({ message: 'Deleted' });
+};
